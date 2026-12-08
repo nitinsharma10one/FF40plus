@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --brand-navy: #034079;
+    --brand-navy-deep: #022B54;
+    --brand-teal: #143D4B;
+    --brand-gold: #DA9100;
+    --brand-gold-soft: #EAB34B;
+    --brand-sky: #94CCDF;
+    --surface-alabaster: #FAF8F5;
+    --surface-ice: #F0F5FA;
+    --ink-primary: #1E293B;
+    --ink-secondary: #475569;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+  }
+}
+
+/* Luxury micro-motion & marquee */
+@keyframes slowMarquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: slowMarquee 34s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+.luxury-transition {
+  transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
