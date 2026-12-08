@@ -2,20 +2,19 @@ import React, { useState, useMemo } from 'react';
 import {
   Heart,
   Star,
-  Sparkles,
   ArrowRight,
   SlidersHorizontal,
   CheckCircle2,
-  ShoppingBag,
+  MessageCircle,
 } from 'lucide-react';
-import { PRODUCTS, COMBO_BUNDLE } from '../data/storeData';
+import { PRODUCTS } from '../data/storeData';
 
 const CONCERNS = [
   'All Skin Care',
-  'Sun & Blue-Light Defense',
-  'Anti-Aging & Firmness',
-  'Purifying Cleanser',
-  'Primer & Glow',
+  'Sun & Lingering Marks',
+  'Firmness & Texture',
+  'Gentle Cleansing',
+  'Breathable Prep',
 ];
 
 export default function SkinCollectionPage({
@@ -24,7 +23,6 @@ export default function SkinCollectionPage({
   onToggleWishlist,
   wishlistIds,
   onQuickView,
-  onAddBundle,
 }) {
   const [selectedConcern, setSelectedConcern] = useState('All Skin Care');
   const [sortBy, setSortBy] = useState('featured');
@@ -58,19 +56,19 @@ export default function SkinCollectionPage({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-8 space-y-4">
               <h1 className="text-4xl sm:text-5xl font-semibold leading-tight">
-                40+ Skin Care Collection
+                Targeted 40+ Skin Care
               </h1>
               <p className="text-slate-200 text-sm sm:text-base leading-relaxed max-w-2xl">
-                Designed specifically for mature skin experiencing collagen slowdown, sun-triggered pigmentation, and barrier dryness. Every formula pairs soothing Ayurvedic extracts with targeted nano-peptides—with transparent pricing and zero heavy cast.
+                You don’t need to throw away everything on your shelf. Each product below clearly states who it is for—and when you can skip it—so you only add what your current routine stopped keeping up with.
               </p>
               <div className="flex flex-wrap gap-4 pt-1 text-xs text-[#FFEEE1]">
                 <span className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-[#DA9100]" />
-                  AYUSH Licensed Formulations
+                  Telangana AYUSH Licensed
                 </span>
                 <span className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-[#DA9100]" />
-                  COSMOS &amp; ECOCERT Botanicals
+                  Stability-Tested Formulations
                 </span>
                 <span className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-[#DA9100]" />
@@ -87,15 +85,15 @@ export default function SkinCollectionPage({
               />
               <div className="space-y-1.5">
                 <span className="text-[10px] font-bold uppercase tracking-widest text-[#FDE68A]">
-                  Collection Hero
+                  Focused Front Door
                 </span>
-                <p className="font-semibold text-base leading-snug">SunSafe Daily Shield SPF 70</p>
+                <p className="font-semibold text-base leading-snug">Daily Shield SPF 70 · SunSafe</p>
                 <button
                   type="button"
                   onClick={() => onNavigate('sunsafe')}
                   className="inline-flex items-center gap-1 text-xs font-semibold text-[#94CCDF] hover:text-white cursor-pointer"
                 >
-                  Open Full Formula Page <ArrowRight className="w-3.5 h-3.5" />
+                  See Full Suitability &amp; Formula <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
@@ -109,7 +107,7 @@ export default function SkinCollectionPage({
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 mr-2">
               <SlidersHorizontal className="w-3.5 h-3.5" />
-              Concern:
+              What Shifted:
             </span>
             {CONCERNS.map((concern) => (
               <button
@@ -145,7 +143,7 @@ export default function SkinCollectionPage({
         </div>
       </section>
 
-      {/* Collection Product Grid (Prices Always Visible!) */}
+      {/* Collection Product Grid */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7">
           {skinProducts.map((prod) => {
@@ -209,7 +207,6 @@ export default function SkinCollectionPage({
                   </div>
 
                   <div className="space-y-3 pt-2 border-t border-slate-100">
-                    {/* Visible Price Row (fixing hidden prices on live site) */}
                     <div className="flex items-baseline justify-between">
                       <div className="flex items-baseline gap-2">
                         <span className="text-xl font-bold text-[#034079]">
@@ -241,7 +238,7 @@ export default function SkinCollectionPage({
                             : 'border border-slate-300 text-slate-700 hover:border-[#034079]'
                         }`}
                       >
-                        {isFlagship ? 'Full Page' : 'Quick View'}
+                        {isFlagship ? 'Full Page' : 'Suitability'}
                       </button>
                     </div>
                   </div>
@@ -252,58 +249,27 @@ export default function SkinCollectionPage({
         </div>
       </section>
 
-      {/* Complete Radiance Shield Ritual Bundle (Accurate Items Checklist) */}
+      {/* Honest "Start With Just One" Banner (Replacing Pushy Combo Bundle) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="bg-gradient-to-r from-[#034079] to-[#143D4B] text-white rounded-3xl p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center shadow-lg">
-          <div className="lg:col-span-8 space-y-3">
-            <span className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.2em] text-[#FDE68A] font-semibold">
-              <Sparkles className="w-3.5 h-3.5" />
-              Complete 3-Step Morning System
+        <div className="bg-gradient-to-r from-[#034079] to-[#143D4B] text-white rounded-3xl p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-lg">
+          <div className="space-y-2 max-w-2xl">
+            <span className="inline-block text-xs uppercase tracking-[0.2em] text-[#FDE68A] font-semibold">
+              Zero Mandatory Combos
             </span>
-            <h2 className="text-3xl sm:text-4xl font-semibold">{COMBO_BUNDLE.name}</h2>
-            <p className="text-sm text-slate-200 max-w-2xl">
-              Not sure where to begin? Pair our gentle barrier cleanser, deep-renewal peptide serum, and SPF 70 blue-spirulina shield together—with instant savings and fast India shipping.
+            <h2 className="text-3xl font-semibold">Starting With Just One Bottle? Good.</h2>
+            <p className="text-sm text-slate-200 leading-relaxed">
+              Unlike brands that push 4-step kits on everyone, we recommend starting with the single essential that addresses what changed for you today. Not sure if a product fits what you already use at home? Ask us plainly first.
             </p>
-            <div className="flex flex-wrap gap-3 pt-1">
-              {COMBO_BUNDLE.itemsIncluded.map((item) => (
-                <span
-                  key={item}
-                  className="inline-flex items-center gap-1.5 text-xs bg-white/10 border border-white/15 px-3 py-1.5 rounded-full text-[#FFEEE1]"
-                >
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#DA9100]" />
-                  {item}
-                </span>
-              ))}
-            </div>
           </div>
-
-          <div className="lg:col-span-4 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-6 space-y-4">
-            <div className="flex items-baseline justify-between">
-              <div>
-                <p className="text-xs text-slate-300">Bundle Price</p>
-                <p className="text-3xl font-bold text-white">
-                  ₹{COMBO_BUNDLE.price.toLocaleString('en-IN')}
-                </p>
-              </div>
-              <span className="text-xs font-semibold bg-[#DA9100] text-white px-3 py-1 rounded-full">
-                Save ₹248
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() =>
-                onAddBundle(
-                  ['cleanso', 'neverage', 'sunsafe'].map((id) =>
-                    PRODUCTS.find((p) => p.id === id)
-                  )
-                )
-              }
-              className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-full bg-[#DA9100] hover:bg-[#C58300] text-white font-semibold text-sm cursor-pointer shadow-md"
-            >
-              <ShoppingBag className="w-4 h-4" />
-              Add 3-Step Ritual to Bag
-            </button>
-          </div>
+          <a
+            href="https://wa.me/919010744779"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-full bg-[#DA9100] hover:bg-[#C58300] text-white font-semibold text-sm shrink-0 shadow-md"
+          >
+            <MessageCircle className="w-4 h-4" />
+            Ask Before You Buy
+          </a>
         </div>
       </section>
     </div>

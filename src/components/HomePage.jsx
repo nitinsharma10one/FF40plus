@@ -3,45 +3,66 @@ import {
   ArrowRight,
   Sparkles,
   Heart,
-  ShoppingBag,
   Star,
   CheckCircle2,
   FlaskConical,
-  Leaf,
   ChevronLeft,
   ChevronRight,
-  Award,
+  ChevronDown,
   ShieldCheck,
   BookOpen,
+  MessageCircle,
+  Clock,
+  Users,
 } from 'lucide-react';
 import {
   PRODUCTS,
   CATEGORIES,
-  INGREDIENT_PROMISES,
+  CRAFT_STRIP,
+  PROOF_PILLARS,
+  BUYER_DOUBTS,
   TESTIMONIALS,
   BLOG_POSTS,
-  UNIQUE_PILLARS,
-  COMBO_BUNDLE,
 } from '../data/storeData';
 
-const QUIZ_STEPS = [
+const CONCERN_OPTIONS = [
   {
-    key: 'concern',
-    question: 'What is your top priority for your skin & body right now?',
-    options: [
-      { id: 'sun', label: 'Sun Protection & Pigmentation', sub: 'Prevent dark spots & blue-light aging' },
-      { id: 'lines', label: 'Fine Lines & Loss of Firmness', sub: 'Restore bounce, hydration & glow' },
-      { id: 'holistic', label: 'Hormonal Balance, Hair & Radiance', sub: 'Care for skin + scalp from inside out' },
-    ],
+    id: 'sunsafe',
+    label: 'Sun sensitivity & lingering dark marks',
+    sub: 'Skin reacts faster or holds onto spots longer',
   },
   {
-    key: 'lifestyle',
-    question: 'How does your typical weekday look?',
-    options: [
-      { id: 'outdoors', label: 'Outdoors, Commuting or Humid Climate', sub: 'Needs sweat-resistant SPF 70 shield' },
-      { id: 'screens', label: 'Indoors on Laptop & Mobile Screens', sub: 'Needs blue-light & antioxidant defense' },
-      { id: 'busy', label: 'Zero Time for a 10-Step Routine', sub: 'Needs a fast 3-step morning ritual' },
-    ],
+    id: 'neverage',
+    label: 'Sudden shifts in firmness & texture',
+    sub: 'Familiar moisturizers no longer feel enough',
+  },
+  {
+    id: 'reviva',
+    label: 'Hair dryness, coarseness, or shedding',
+    sub: 'Usual shampoo suddenly stopped keeping up',
+  },
+  {
+    id: 'balanceher',
+    label: 'Active perimenopause & gut transitions',
+    sub: 'Hot flashes, sleep, mood, or midlife shifts',
+  },
+];
+
+const READINESS_OPTIONS = [
+  {
+    id: 'needs_one',
+    label: 'My old routine stopped keeping up—I want 1 focused starting point',
+    sub: 'Match me to the single product that fits today',
+  },
+  {
+    id: 'happy_home',
+    label: 'My home remedies or current bottles are still working fine',
+    sub: 'Just exploring for later',
+  },
+  {
+    id: 'seeing_doctor',
+    label: 'I’m already on dermatologist/doctor care (GFC, minoxidil, iron)',
+    sub: 'Not sure if adding something new makes sense',
   },
 ];
 
@@ -52,51 +73,20 @@ export default function HomePage({
   wishlistIds,
   onQuickView,
   onReadBlog,
-  onAddBundle,
 }) {
   const [spirulinaTab, setSpirulinaTab] = useState('topical');
-  const [quizStep, setQuizStep] = useState(0);
-  const [quizAnswers, setQuizAnswers] = useState({});
+  const [finderStep, setFinderStep] = useState(0);
+  const [selectedConcern, setSelectedConcern] = useState(null);
+  const [readiness, setReadiness] = useState(null);
+  const [openDoubtIdx, setOpenDoubtIdx] = useState(0);
   const [testimonialIdx, setTestimonialIdx] = useState(0);
 
   const bestsellers = ['sunsafe', 'neverage', 'reviva', 'balanceher']
     .map((id) => PRODUCTS.find((p) => p.id === id))
     .filter(Boolean);
 
-  const handleQuizOption = (optionId) => {
-    const key = QUIZ_STEPS[quizStep].key;
-    const nextAnswers = { ...quizAnswers, [key]: optionId };
-    setQuizAnswers(nextAnswers);
-    setQuizStep((s) => s + 1);
-  };
-
-  const getQuizRecommendation = () => {
-    if (quizAnswers.concern === 'holistic') {
-      return {
-        title: 'Your 360° Inside-Out Radiance Ritual',
-        desc: 'Pairs gentle amino cleansing and SPF 70 blue-spirulina shielding with oral BalanceHer support.',
-        items: ['cleanso', 'sunsafe', 'balanceher'],
-      };
-    }
-    if (quizAnswers.concern === 'lines') {
-      return {
-        title: 'Your 40+ Firmness & Cellular Renewal Ritual',
-        desc: 'Targets fine lines and barrier dryness with deep-delivery NeverAge peptides locked in by SunSafe SPF 70.',
-        items: ['cleanso', 'neverage', 'sunsafe'],
-      };
-    }
-    return {
-      title: 'Your Daily Photoaging & Blue-Light Defense Ritual',
-      desc: 'Stops UV and screen-triggered pigmentation while keeping mature skin supple and calm all day.',
-      items: ['cleanso', 'sunsafe', 'retouch'],
-    };
-  };
-
-  const quizDone = quizStep >= QUIZ_STEPS.length;
-  const recommendation = getQuizRecommendation();
-  const recommendedProducts = recommendation.items
-    .map((id) => PRODUCTS.find((p) => p.id === id))
-    .filter(Boolean);
+  const matchedProduct = PRODUCTS.find((p) => p.id === selectedConcern) || PRODUCTS[0];
+  const activeTestimonial = TESTIMONIALS[testimonialIdx];
 
   const handleCategoryClick = (catId) => {
     if (catId === 'skin') {
@@ -108,78 +98,77 @@ export default function HomePage({
     }
   };
 
-  const activeTestimonial = TESTIMONIALS[testimonialIdx];
-
   return (
     <div className="overflow-x-hidden">
-      {/* 1. CINEMATIC HIGH-CONTRAST HERO */}
+      {/* 1. CINEMATIC HERO — RETIRED OLD TAGLINE, NEW BRAND STRATEGY VOICE */}
       <section className="relative bg-[#071D2B] text-white overflow-hidden">
         <div className="absolute inset-0">
           <img
             src="./images/hero-luxury.jpg"
-            alt="Ayurvedic saffron, botanical herbs and blue spirulina serum dropper"
+            alt="Ayurvedic saffron, botanical herbs and blue spirulina extract"
             className="w-full h-full object-cover object-center opacity-95"
           />
-          {/* Protective directional gradient guarantees effortless contrast on left text */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#041524]/95 via-[#041524]/75 to-[#041524]/15" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#041524]/95 via-[#041524]/78 to-[#041524]/15" />
         </div>
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28">
           <div className="max-w-2xl space-y-6">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs uppercase tracking-[0.18em] text-[#FDE68A] font-semibold">
               <Sparkles className="w-3.5 h-3.5" />
-              AYUSH Licensed • COSMOS &amp; ECOCERT Botanicals
+              Purposeful Care for a Changing Body
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-[62px] font-semibold leading-[1.06] tracking-tight text-white">
-              Your skin remembers balance.{' '}
-              <span className="italic font-normal text-[#94CCDF]">We simply remind it.</span>
+              Care that keeps up with you.{' '}
+              <span className="italic font-normal text-[#94CCDF] block sm:inline">
+                Midlife isn’t a body failing.
+              </span>
             </h1>
 
             <p className="text-base sm:text-lg text-slate-200 leading-relaxed max-w-xl">
-              Clean, dermatologically reviewed Ayurvedic skincare, haircare, and wellness supplements crafted specifically for women in their 40s and beyond—powered by Nano Blue Spirulina and plant stem cells.
+              Your body just changed the rules. You don’t need a 10-step overhaul or five open browser tabs of conflicting advice—just stability-tested essentials and honest guidance so sudden skin and body shifts don’t slow you down.
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
+              <a
+                href="#ritual-quiz"
+                className="inline-flex items-center gap-2.5 px-7 py-4 rounded-full bg-[#DA9100] hover:bg-[#C58300] text-white font-semibold text-sm tracking-wide shadow-lg shadow-black/25 luxury-transition"
+              >
+                Find Your 1 Starting Point
+                <ArrowRight className="w-4 h-4" />
+              </a>
+
               <button
                 type="button"
                 onClick={() => onNavigate('skin')}
-                className="inline-flex items-center gap-2.5 px-7 py-4 rounded-full bg-[#DA9100] hover:bg-[#C58300] text-white font-semibold text-sm tracking-wide shadow-lg shadow-black/25 luxury-transition cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-4 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/30 text-white font-semibold text-sm tracking-wide luxury-transition cursor-pointer"
               >
-                Shop Skin Care
-                <ArrowRight className="w-4 h-4" />
+                Explore Skin Care
               </button>
-
-              <a
-                href="#ritual-quiz"
-                className="inline-flex items-center gap-2 px-6 py-4 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/30 text-white font-semibold text-sm tracking-wide luxury-transition"
-              >
-                Take 30-Sec Ritual Quiz
-              </a>
             </div>
 
             <div className="pt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-300">
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-[#DA9100]" />
-                Zero White-Cast Nano SPF 70
+                Listening Before Recommending
               </span>
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-[#DA9100]" />
-                360° Inside + Outside Care
+                No Mandatory Multi-Bottle Bundles
               </span>
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-[#DA9100]" />
-                Made in India
+                Telangana AYUSH Licensed
               </span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. INGREDIENT PROMISE MARQUEE */}
+      {/* 2. BRAND PRINCIPLES MARQUEE */}
       <div className="bg-[#034079] text-[#FFEEE1] py-3.5 border-y border-[#94CCDF]/20 overflow-hidden">
         <div className="animate-marquee flex items-center gap-10 text-xs sm:text-sm font-medium tracking-wider uppercase">
-          {[...INGREDIENT_PROMISES, ...INGREDIENT_PROMISES].map((item, i) => (
+          {[...CRAFT_STRIP, ...CRAFT_STRIP].map((item, i) => (
             <span key={i} className="flex items-center gap-3 whitespace-nowrap">
               <span className="w-1.5 h-1.5 rounded-full bg-[#DA9100]" />
               {item}
@@ -188,18 +177,213 @@ export default function HomePage({
         </div>
       </div>
 
-      {/* 3. CARE CATEGORIES (ALL 3 CARDS WITH WORKING BUTTONS) */}
-      <section id="categories" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+      {/* 3. LISTENING-FIRST FINDER ("ONE PERSON, ONE VARIANT" — HONESTLY TELLS YOU WHEN NOT TO BUY) */}
+      <section id="ritual-quiz" className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-8">
+        <div className="bg-white rounded-3xl border border-[#034079]/15 shadow-lg overflow-hidden">
+          <div className="bg-[#F0F5FA] px-6 sm:px-10 py-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#DA9100]">
+                Listening First • One Person, One Variant
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-semibold text-[#034079]">
+                Find What Actually Fits Today (Or Keep What Works)
+              </h2>
+            </div>
+            {finderStep > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setFinderStep(0);
+                  setSelectedConcern(null);
+                  setReadiness(null);
+                }}
+                className="text-xs font-semibold text-[#034079] underline cursor-pointer self-start sm:self-center"
+              >
+                Start Over
+              </button>
+            )}
+          </div>
+
+          <div className="p-6 sm:p-10">
+            {finderStep === 0 && (
+              <div className="space-y-5">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-2xl font-semibold text-slate-900">
+                    1. Which change interrupted your usual routine recently?
+                  </h3>
+                  <span className="text-xs font-semibold bg-[#034079] text-white px-3 py-1 rounded-full shrink-0">
+                    Step 1 of 2
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {CONCERN_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedConcern(opt.id);
+                        setFinderStep(1);
+                      }}
+                      className="text-left p-5 rounded-2xl border-2 border-slate-200 hover:border-[#034079] hover:bg-[#F0F5FA]/60 transition-all cursor-pointer group"
+                    >
+                      <p className="font-semibold text-[#034079] group-hover:text-[#DA9100] text-base">
+                        {opt.label}
+                      </p>
+                      <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{opt.sub}</p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {finderStep === 1 && (
+              <div className="space-y-5">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-2xl font-semibold text-slate-900">
+                    2. Before we suggest anything—where are you right now?
+                  </h3>
+                  <span className="text-xs font-semibold bg-[#034079] text-white px-3 py-1 rounded-full shrink-0">
+                    Step 2 of 2
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {READINESS_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => {
+                        setReadiness(opt.id);
+                        setFinderStep(2);
+                      }}
+                      className="text-left p-5 rounded-2xl border-2 border-slate-200 hover:border-[#034079] hover:bg-[#F0F5FA]/60 transition-all cursor-pointer group"
+                    >
+                      <p className="font-semibold text-[#034079] group-hover:text-[#DA9100] text-sm sm:text-base">
+                        {opt.label}
+                      </p>
+                      <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{opt.sub}</p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {finderStep === 2 && readiness === 'happy_home' && (
+              <div className="bg-[#FAF8F5] rounded-2xl p-6 sm:p-8 border border-[#DA9100]/40 space-y-4">
+                <span className="inline-block text-xs font-bold uppercase tracking-widest text-[#DA9100]">
+                  Honest Guidance • We’ll Tell You When Not to Buy
+                </span>
+                <h3 className="text-2xl sm:text-3xl font-semibold text-[#034079]">
+                  Keep what is already working for you!
+                </h3>
+                <p className="text-sm text-slate-700 leading-relaxed max-w-2xl">
+                  We respect home remedies and existing products that work. We would much rather you finish what’s on your shelf today than crowd it with another bottle. Come back only if your current routine stops keeping up.
+                </p>
+                <div className="flex flex-wrap gap-3 pt-2">
+                  <a
+                    href="#real-doubts"
+                    className="px-5 py-2.5 rounded-full bg-[#034079] text-white text-xs font-semibold"
+                  >
+                    Read Honest FAQs
+                  </a>
+                  <a
+                    href="https://wa.me/919010744779"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#034079] text-[#034079] text-xs font-semibold"
+                  >
+                    <MessageCircle className="w-4 h-4 text-[#DA9100]" />
+                    Ask a Quick Question Instead
+                  </a>
+                </div>
+              </div>
+            )}
+
+            {finderStep === 2 && readiness === 'seeing_doctor' && (
+              <div className="bg-[#FAF8F5] rounded-2xl p-6 sm:p-8 border border-[#034079]/25 space-y-4">
+                <span className="inline-block text-xs font-bold uppercase tracking-widest text-[#034079]">
+                  Safety First • Doctor Check Recommended
+                </span>
+                <h3 className="text-2xl sm:text-3xl font-semibold text-[#034079]">
+                  Check with your doctor before adding anything new.
+                </h3>
+                <p className="text-sm text-slate-700 leading-relaxed max-w-2xl">
+                  If you are already on dermatologist procedures (like GFC, minoxidil, or iron supplementation), your safety and wallet matter more than a quick sale. Review our full ingredient list with your physician first before pairing anything new.
+                </p>
+                <div className="flex flex-wrap gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      matchedProduct.id === 'sunsafe'
+                        ? onNavigate('sunsafe')
+                        : onQuickView(matchedProduct)
+                    }
+                    className="px-5 py-2.5 rounded-full bg-[#034079] text-white text-xs font-semibold cursor-pointer"
+                  >
+                    Inspect {matchedProduct.shortName} Ingredients to Share With Doctor
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {finderStep === 2 && readiness === 'needs_one' && (
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center bg-[#FAF8F5] rounded-2xl p-5 sm:p-7 border border-slate-200">
+                <div className="md:col-span-4">
+                  <img
+                    src={matchedProduct.image}
+                    alt={matchedProduct.name}
+                    className="w-full aspect-square object-cover rounded-2xl bg-white shadow-xs"
+                  />
+                </div>
+                <div className="md:col-span-8 space-y-3">
+                  <span className="inline-block text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
+                    One Focused Starting Point (No Mandatory Bundle)
+                  </span>
+                  <h3 className="text-2xl sm:text-3xl font-semibold text-[#034079]">
+                    {matchedProduct.name}
+                  </h3>
+                  <p className="text-sm text-slate-600 leading-relaxed">{matchedProduct.whoItsFor}</p>
+                  <p className="text-xs text-slate-500 bg-white p-3 rounded-xl border border-slate-200">
+                    <strong>When to skip:</strong> {matchedProduct.whoCanSkip}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => onAddToCart(matchedProduct, 1, false)}
+                      className="px-6 py-3 rounded-full bg-[#DA9100] hover:bg-[#C58300] text-white text-xs sm:text-sm font-semibold cursor-pointer shadow-sm"
+                    >
+                      Add This 1 Essential — ₹{matchedProduct.price.toLocaleString('en-IN')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        matchedProduct.id === 'sunsafe'
+                          ? onNavigate('sunsafe')
+                          : onQuickView(matchedProduct)
+                      }
+                      className="px-5 py-3 rounded-full border border-[#034079] text-[#034079] text-xs sm:text-sm font-semibold cursor-pointer"
+                    >
+                      Read Full Details
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. CARE CATEGORIES */}
+      <section id="categories" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-18">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
           <div className="max-w-2xl space-y-2">
             <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#DA9100]">
-              Fabulous40sPlus Care
+              Focused Portfolio
             </span>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#034079]">
-              Clean, Effective, and Science-Backed Beauty
+              Start With One Shift, Not a Cluttered Shelf
             </h2>
             <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-              Every category pairs traditional forest-sourced botanicals with targeted nanotechnology—built for changing skin, hair density, and hormonal wellness after 40.
+              Every category serves a distinct purpose—combining Ayurveda-based ingredient selection with modern encapsulation so you know exactly why something belongs in your day.
             </p>
           </div>
           <button
@@ -207,7 +391,7 @@ export default function HomePage({
             onClick={() => onNavigate('skin')}
             className="inline-flex items-center gap-2 text-sm font-semibold text-[#034079] hover:text-[#DA9100] cursor-pointer shrink-0"
           >
-            View All Skin Care <ArrowRight className="w-4 h-4" />
+            View Skin Care Collection <ArrowRight className="w-4 h-4" />
           </button>
         </div>
 
@@ -246,22 +430,126 @@ export default function HomePage({
         </div>
       </section>
 
-      {/* 4. INTERACTIVE "INSIDE + OUTSIDE" 360° SPIRULINA SCIENCE EXPLORER */}
+      {/* 5. BRAND STORY + PROOF THROUGH PATIENCE ("STOP TELLING WOMEN IN THEIR 40s TO FIND THEMSELVES") */}
+      <section id="proof-patience" className="bg-[#034079] text-white py-16 sm:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-6 space-y-5">
+              <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-[#FDE68A]">
+                Our Perspective
+              </span>
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold leading-tight">
+                Stop Telling Women in Their 40s to “Find Themselves.”
+              </h2>
+              <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
+                By 40, you aren’t lost. You are building a career, managing a home, showing up for everyone, and refusing to sit idle. What frustrates you isn’t your age—it’s when trusted routines suddenly stop keeping up, pulling you into five open browser tabs of trial-and-error.
+              </p>
+              <p className="text-sm sm:text-base text-[#FFEEE1] leading-relaxed">
+                You don’t need another “self-discovery” lecture. We did the patient formulation work upfront—so you can skip the miracle hype and get back to the life you’re already building.
+              </p>
+            </div>
+
+            <div className="lg:col-span-6">
+              <div className="relative rounded-3xl overflow-hidden border border-white/15 shadow-2xl">
+                <img
+                  src="./images/blog-2.webp"
+                  alt="Stop Telling Women in Their 40s to Find Themselves"
+                  className="w-full h-[340px] object-cover object-center"
+                />
+                <div className="p-5 bg-[#022B54] flex items-center justify-between text-xs text-[#94CCDF]">
+                  <span>Formulated for stability, not loud D2C hype</span>
+                  <span className="text-[#FDE68A] font-semibold">Proof Through Patience</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+            {PROOF_PILLARS.map((pillar) => (
+              <div
+                key={pillar.title}
+                className="bg-white/10 backdrop-blur-sm rounded-3xl p-6 flex flex-col justify-between border border-white/15"
+              >
+                <div className="space-y-3">
+                  <div className="w-10 h-10 rounded-xl bg-white/10 text-[#FDE68A] flex items-center justify-center">
+                    <Clock className="w-5 h-5" />
+                  </div>
+                  <span className="block text-[11px] uppercase tracking-[0.16em] text-[#94CCDF] font-semibold">
+                    {pillar.subtitle}
+                  </span>
+                  <h3 className="text-xl font-semibold leading-snug">{pillar.title}</h3>
+                  <p className="text-sm text-slate-200 leading-relaxed">{pillar.desc}</p>
+                </div>
+                <div className="pt-4 mt-4 border-t border-white/10 flex items-center gap-2 text-xs text-[#FDE68A] font-medium">
+                  <ShieldCheck className="w-4 h-4" />
+                  Documented Care Discipline
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. CLOSE THE FIVE BROWSER TABS (REAL BUYER DOUBTS ANSWERED STRAIGHT) */}
+      <section id="real-doubts" className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
+          <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#DA9100]">
+            Clarity Over Complexity
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-semibold text-[#034079]">
+            Close the Five Browser Tabs
+          </h2>
+          <p className="text-sm sm:text-base text-slate-600">
+            Your doubts are smart. Here are straight, honest answers to the five questions women ask us most—without any sales pressure.
+          </p>
+        </div>
+
+        <div className="space-y-3">
+          {BUYER_DOUBTS.map((doubt, idx) => {
+            const isOpen = openDoubtIdx === idx;
+            return (
+              <div
+                key={doubt.question}
+                className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs"
+              >
+                <button
+                  type="button"
+                  onClick={() => setOpenDoubtIdx(isOpen ? -1 : idx)}
+                  className="w-full px-6 py-4 flex items-center justify-between text-left font-semibold text-[#034079] cursor-pointer gap-4"
+                >
+                  <span className="text-base sm:text-lg">{doubt.question}</span>
+                  <ChevronDown
+                    className={`w-5 h-5 shrink-0 transition-transform duration-300 ${
+                      isOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+                {isOpen && (
+                  <div className="px-6 pb-5 pt-1 border-t border-slate-100 text-sm text-slate-600 leading-relaxed">
+                    {doubt.answer}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 7. INSIDE + OUTSIDE CARE (EXPLORER WITH CLEAR SUITABILITY BOUNDARIES) */}
       <section id="spirulina-science" className="bg-[#143D4B] text-white py-16 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6 space-y-6">
             <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#94CCDF]">
               <FlaskConical className="w-4 h-4" />
-              360° Integrative Skin Wellness
+              External + Internal Roles Explained Plainly
             </span>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold leading-tight">
-              Clinically Backed, Holistic Skin Nourishment.
+              Know What Belongs Where—Without Taking Everything at Once.
             </h2>
             <p className="text-slate-200 text-sm sm:text-base leading-relaxed">
-              Real radiance after 40 starts from within and shows on the surface. Toggle below to explore how our dual Spirulina system shields and repairs simultaneously:
+              Topical skincare and internal supplements serve distinct roles. You never have to take both at once—explore how each works so you can choose only what fits:
             </p>
 
-            {/* Interactive Mode Toggle */}
             <div className="inline-flex p-1.5 rounded-full bg-white/10 border border-white/15">
               <button
                 type="button"
@@ -272,7 +560,7 @@ export default function HomePage({
                     : 'text-slate-200 hover:text-white'
                 }`}
               >
-                Outside: Blue Spirulina
+                External: Blue Spirulina
               </button>
               <button
                 type="button"
@@ -283,40 +571,40 @@ export default function HomePage({
                     : 'text-slate-200 hover:text-white'
                 }`}
               >
-                Inside: Green Spirulina
+                Internal: Targeted Supplements
               </button>
             </div>
 
             {spirulinaTab === 'topical' ? (
               <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-6 space-y-3">
                 <h3 className="text-2xl font-semibold text-[#94CCDF]">
-                  Topical Phycocyanin (80% Bio-Active)
+                  Topical Phycocyanin (Sourced Over ~1 Year)
                 </h3>
                 <p className="text-sm text-slate-200 leading-relaxed">
-                  Found in flagship <strong>SunSafe Daily Shield SPF 70</strong>. Acts as a cellular antioxidant umbrella—neutralizing digital blue light, calming sun-triggered redness, and supporting natural DNA repair without clogging pores.
+                  Used inside <strong>Daily Shield SPF 70 · SunSafe</strong> to help soothe skin that reacts faster to heat, UV, and lingering dark marks—without requiring you to replace your existing cleanser or moisturizer.
                 </p>
                 <button
                   type="button"
                   onClick={() => onNavigate('sunsafe')}
                   className="inline-flex items-center gap-2 text-sm font-semibold text-[#FDE68A] hover:underline cursor-pointer pt-1"
                 >
-                  Inspect SunSafe SPF 70 Formula <ArrowRight className="w-4 h-4" />
+                  Inspect SunSafe Suitability &amp; Formula <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
             ) : (
               <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-6 space-y-3">
                 <h3 className="text-2xl font-semibold text-[#94CCDF]">
-                  Oral Protein, Iron &amp; Chlorophyll Complex
+                  4 Purpose-Built Supplements (Never Lifetime Autopilot)
                 </h3>
                 <p className="text-sm text-slate-200 leading-relaxed">
-                  Delivered through daily wellness capsules like <strong>BalanceHer</strong>. Replenishes amino acids, supports gut-skin calmness, and stabilizes perimenopausal energy dips that otherwise show up as dullness.
+                  Kept intentionally to four specific roles—including <strong>Menopause 40+ · BalanceHer</strong>—only when your personal transitions call for internal support, paired with everyday food habits and a 2–3 week check-in.
                 </p>
                 <button
                   type="button"
                   onClick={() => onQuickView(PRODUCTS.find((p) => p.id === 'balanceher'))}
                   className="inline-flex items-center gap-2 text-sm font-semibold text-[#FDE68A] hover:underline cursor-pointer pt-1"
                 >
-                  Explore BalanceHer Capsules <ArrowRight className="w-4 h-4" />
+                  See Who BalanceHer Is For <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
             )}
@@ -326,130 +614,27 @@ export default function HomePage({
             <div className="relative rounded-3xl overflow-hidden border border-white/15 shadow-2xl bg-[#0D2C36]">
               <img
                 src="./images/spirulina.png"
-                alt="Blue Spirulina topical and oral skin wellness"
+                alt="Blue Spirulina topical and oral care"
                 className="w-full h-auto object-cover"
               />
               <div className="p-4 bg-[#0B2630]/90 flex items-center justify-between text-xs text-[#94CCDF] tracking-wider uppercase font-semibold">
-                <span>Blue Spirulina (Topical) + Green Spirulina (Oral)</span>
-                <span className="text-[#FDE68A]">360° Skin Wellness</span>
+                <span>Ayurveda-Based Selection + Modern Encapsulation</span>
+                <span className="text-[#FDE68A]">Only What Fits</span>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 5. INTERACTIVE 30-SECOND "40+ RITUAL FINDER" QUIZ */}
-      <section id="ritual-quiz" className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="bg-white rounded-3xl border border-[#034079]/15 shadow-lg overflow-hidden">
-          <div className="bg-[#F0F5FA] px-6 sm:px-10 py-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#DA9100]">
-                Personalized Concierge
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-semibold text-[#034079]">
-                30-Second 40+ Ritual Finder
-              </h2>
-            </div>
-            {quizDone ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setQuizStep(0);
-                  setQuizAnswers({});
-                }}
-                className="text-xs font-semibold text-[#034079] underline cursor-pointer self-start sm:self-center"
-              >
-                Retake Quiz
-              </button>
-            ) : (
-              <span className="text-xs font-semibold bg-[#034079] text-white px-3 py-1 rounded-full self-start sm:self-center">
-                Step {quizStep + 1} of {QUIZ_STEPS.length}
-              </span>
-            )}
-          </div>
-
-          <div className="p-6 sm:p-10">
-            {!quizDone ? (
-              <div className="space-y-6">
-                <h3 className="text-2xl font-semibold text-slate-900">
-                  {QUIZ_STEPS[quizStep].question}
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {QUIZ_STEPS[quizStep].options.map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => handleQuizOption(opt.id)}
-                      className="text-left p-5 rounded-2xl border-2 border-slate-200 hover:border-[#034079] hover:bg-[#F0F5FA]/60 transition-all cursor-pointer group"
-                    >
-                      <p className="font-semibold text-[#034079] group-hover:text-[#DA9100] text-base">
-                        {opt.label}
-                      </p>
-                      <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{opt.sub}</p>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-6">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div>
-                    <span className="inline-block text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full mb-2">
-                      Your Tailored Routine
-                    </span>
-                    <h3 className="text-2xl sm:text-3xl font-semibold text-[#034079]">
-                      {recommendation.title}
-                    </h3>
-                    <p className="text-sm text-slate-600 mt-1">{recommendation.desc}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => onAddBundle(recommendedProducts)}
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#DA9100] hover:bg-[#C58300] text-white font-semibold text-sm shadow-md cursor-pointer shrink-0"
-                  >
-                    <ShoppingBag className="w-4 h-4" />
-                    Add Complete Ritual to Bag
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  {recommendedProducts.map((prod, idx) => (
-                    <div
-                      key={prod.id}
-                      className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-[#FAF8F5] border border-slate-200"
-                    >
-                      <img
-                        src={prod.image}
-                        alt={prod.shortName}
-                        className="w-16 h-16 rounded-xl object-cover shrink-0 bg-white"
-                      />
-                      <div className="min-w-0">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#DA9100]">
-                          Step {idx + 1}
-                        </span>
-                        <p className="font-semibold text-sm text-[#034079] truncate">
-                          {prod.shortName}
-                        </p>
-                        <p className="text-xs text-slate-600">₹{prod.price.toLocaleString('en-IN')}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* 6. OUR BESTSELLERS (TRANSPARENT PRICES, ZERO FAKE CLUTTER) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+      {/* 8. PROVEN REPEAT STAPLES */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
             <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#DA9100]">
-              Trusted, Loved &amp; Recommended
+              Clear Roles • Transparent Pricing
             </span>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#034079] mt-1">
-              Our 40+ Bestsellers
+              Proven Everyday Essentials
             </h2>
           </div>
           <button
@@ -533,7 +718,7 @@ export default function HomePage({
                         onClick={() => (prod.id === 'sunsafe' ? onNavigate('sunsafe') : onQuickView(prod))}
                         className="py-2.5 px-3.5 rounded-full border border-slate-300 hover:border-[#034079] text-slate-700 text-xs font-semibold transition-colors cursor-pointer"
                       >
-                        Details
+                        Suitability
                       </button>
                     </div>
                   </div>
@@ -544,35 +729,44 @@ export default function HomePage({
         </div>
       </section>
 
-      {/* 7. "GRACE IN EVERY LINE" EDITORIAL + SKU-SPECIFIC TESTIMONIALS */}
-      <section className="bg-[#F0F5FA] py-16 sm:py-20">
+      {/* 9. INDIVIDUAL CUSTOMER EXPERIENCES & FAMILY UNDERSTANDING */}
+      <section className="bg-[#F0F5FA] py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          {/* For Partners & Gen Z Kids Card (Goal #5 from PDF) */}
           <div className="lg:col-span-5">
-            <div className="relative rounded-3xl overflow-hidden shadow-xl bg-[#034079]">
-              <img
-                src="./images/blog-2.webp"
-                alt="Grace in Every Line - Skincare for Women Over 40"
-                className="w-full h-[380px] object-cover object-center"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#034079]/95 via-[#034079]/35 to-transparent flex flex-col justify-end p-7 text-white">
-                <span className="text-xs uppercase tracking-[0.2em] text-[#FDE68A] font-semibold">
-                  Our Philosophy
-                </span>
-                <h2 className="text-3xl sm:text-4xl font-semibold mt-1">
-                  Grace in Every Line. Strength in Every Glow.
-                </h2>
+            <div className="bg-white rounded-3xl p-7 sm:p-8 border border-[#034079]/15 shadow-sm space-y-4">
+              <div className="w-11 h-11 rounded-2xl bg-[#034079]/10 text-[#034079] flex items-center justify-center">
+                <Users className="w-5 h-5" />
               </div>
+              <span className="inline-block text-xs font-bold uppercase tracking-[0.18em] text-[#DA9100]">
+                For Partners &amp; Gen Z Kids
+              </span>
+              <h2 className="text-3xl font-semibold text-[#034079]">
+                Help Her Family Understand Without Blame
+              </h2>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                When sleep, temperature, or mood shifts during perimenopause, she shouldn’t have to carry that invisible load alone. We share warm, everyday guides that help husbands, daughters, and sons separate who she is from shifting body chemistry.
+              </p>
+              <button
+                type="button"
+                onClick={() => onReadBlog(BLOG_POSTS[2])}
+                className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#034079] hover:text-[#DA9100] cursor-pointer pt-1"
+              >
+                <BookOpen className="w-4 h-4" />
+                Read Family Guide »
+              </button>
             </div>
           </div>
 
-          <div className="lg:col-span-7 space-y-6">
+          {/* Individual Experiences Carousel */}
+          <div className="lg:col-span-7 space-y-5">
             <div className="flex items-center justify-between">
               <div>
                 <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#DA9100]">
-                  Good Words
+                  Individual Experiences (Results Vary)
                 </span>
                 <h2 className="text-3xl sm:text-4xl font-semibold text-[#034079]">
-                  Real Stories From Women 40+
+                  Real Conversations, Real Feedback
                 </h2>
               </div>
               <div className="flex items-center gap-2">
@@ -605,7 +799,7 @@ export default function HomePage({
                   ))}
                 </div>
                 <span className="text-xs font-semibold text-[#034079] bg-[#F0F5FA] px-3 py-1 rounded-full">
-                  Reviewed: {activeTestimonial.product}
+                  {activeTestimonial.product}
                 </span>
               </div>
 
@@ -633,80 +827,19 @@ export default function HomePage({
                 </div>
               </div>
             </div>
-
-            {/* Radiance Shield Ritual Callout */}
-            <div className="bg-[#034079] text-white rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <p className="text-xs uppercase tracking-wider text-[#FDE68A] font-semibold">
-                  Complete Morning System • Save ₹248
-                </p>
-                <p className="font-semibold text-base mt-0.5">{COMBO_BUNDLE.name}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() =>
-                  onAddBundle(
-                    ['cleanso', 'neverage', 'sunsafe'].map((id) =>
-                      PRODUCTS.find((p) => p.id === id)
-                    )
-                  )
-                }
-                className="px-5 py-2.5 rounded-full bg-[#DA9100] hover:bg-[#C58300] text-white text-xs font-semibold cursor-pointer shrink-0"
-              >
-                Add Ritual — ₹{COMBO_BUNDLE.price.toLocaleString('en-IN')}
-              </button>
-            </div>
           </div>
         </div>
       </section>
 
-      {/* 8. WHAT MAKES US UNIQUE (EQUAL-HEIGHT CARDS) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="text-center max-w-2xl mx-auto mb-12 space-y-2">
+      {/* 10. EDITORIAL JOURNAL (ONE REAL QUESTION AT A TIME) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-6">
+        <div className="mb-8">
           <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#DA9100]">
-            The Formulation Standard
+            Plain-English Answers
           </span>
           <h2 className="text-3xl sm:text-4xl font-semibold text-[#034079]">
-            What Makes Us Unique?
+            One Question at a Time
           </h2>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
-          {UNIQUE_PILLARS.map((pillar, idx) => (
-            <div
-              key={pillar.title}
-              className="bg-[#034079] text-white rounded-3xl p-6 flex flex-col justify-between border border-[#94CCDF]/20 shadow-md"
-            >
-              <div className="space-y-3">
-                <div className="w-10 h-10 rounded-xl bg-white/10 text-[#FDE68A] flex items-center justify-center">
-                  {idx % 2 === 0 ? <Award className="w-5 h-5" /> : <Leaf className="w-5 h-5" />}
-                </div>
-                <span className="block text-[11px] uppercase tracking-[0.16em] text-[#94CCDF] font-semibold">
-                  {pillar.subtitle}
-                </span>
-                <h3 className="text-2xl font-semibold leading-snug">{pillar.title}</h3>
-                <p className="text-sm text-slate-200 leading-relaxed">{pillar.desc}</p>
-              </div>
-              <div className="pt-5 mt-5 border-t border-white/10 flex items-center gap-2 text-xs text-[#FDE68A] font-medium">
-                <ShieldCheck className="w-4 h-4" />
-                Verified Clean Standard
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 9. OUR LATEST NEWS (UNIQUE SUMMARIES PER ARTICLE) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10">
-        <div className="flex items-end justify-between mb-8">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#DA9100]">
-              Editorial Journal
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-semibold text-[#034079]">
-              Our Latest Wellness Guides
-            </h2>
-          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
@@ -722,7 +855,7 @@ export default function HomePage({
                   className="w-full h-full object-cover"
                 />
                 <span className="absolute top-3.5 left-3.5 bg-[#143D4B] text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full">
-                  Journal
+                  {post.tag}
                 </span>
               </div>
               <div className="p-6 flex-1 flex flex-col justify-between space-y-4">

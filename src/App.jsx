@@ -34,7 +34,7 @@ export default function App() {
   };
 
   const handleAddToCart = (product, qty = 1, isSubscribed = false) => {
-    const unitPrice = isSubscribed ? Math.round(product.price * 0.85) : product.price;
+    const unitPrice = product.price;
     setCartItems((prev) => {
       const existing = prev.find(
         (item) => item.id === product.id && item.isSubscribed === isSubscribed
@@ -59,36 +59,6 @@ export default function App() {
           qty,
         },
       ];
-    });
-    setCartOpen(true);
-  };
-
-  const handleAddBundle = (productsList) => {
-    setCartItems((prev) => {
-      let next = [...prev];
-      productsList.forEach((prod) => {
-        if (!prod) return;
-        const existing = next.find((item) => item.id === prod.id && !item.isSubscribed);
-        if (existing) {
-          next = next.map((item) =>
-            item.id === prod.id && !item.isSubscribed
-              ? { ...item, qty: item.qty + 1 }
-              : item
-          );
-        } else {
-          next.push({
-            id: prod.id,
-            name: prod.name,
-            shortName: prod.shortName,
-            size: prod.size,
-            image: prod.image,
-            unitPrice: prod.price,
-            isSubscribed: false,
-            qty: 1,
-          });
-        }
-      });
-      return next;
     });
     setCartOpen(true);
   };
@@ -144,12 +114,10 @@ export default function App() {
         onJumpToSection={handleJumpToSection}
       />
 
-      {/* Subtle Demo Page Switcher Pill for Easy Client Walkthrough */}
+      {/* Client Walkthrough Bar */}
       <div className="bg-white border-b border-slate-200/70 py-2 px-4">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="text-slate-500 font-medium">
-            Client Showcase Walkthrough:
-          </span>
+          <span className="text-slate-500 font-medium">Client Showcase Walkthrough:</span>
           <div className="flex flex-wrap items-center gap-1.5">
             {[
               { id: 'home', label: '1. Homepage' },
@@ -182,7 +150,6 @@ export default function App() {
             wishlistIds={wishlistIds}
             onQuickView={setQuickViewProduct}
             onReadBlog={setActiveBlog}
-            onAddBundle={handleAddBundle}
           />
         )}
 
@@ -193,7 +160,6 @@ export default function App() {
             onToggleWishlist={handleToggleWishlist}
             wishlistIds={wishlistIds}
             onQuickView={setQuickViewProduct}
-            onAddBundle={handleAddBundle}
           />
         )}
 
@@ -203,7 +169,7 @@ export default function App() {
             onAddToCart={handleAddToCart}
             onToggleWishlist={handleToggleWishlist}
             wishlistIds={wishlistIds}
-            onAddBundle={handleAddBundle}
+            onQuickView={setQuickViewProduct}
           />
         )}
       </main>
@@ -214,14 +180,12 @@ export default function App() {
         onJumpToSection={handleJumpToSection}
       />
 
-      {/* Drawers & Modals */}
       <CartDrawer
         isOpen={cartOpen}
         onClose={() => setCartOpen(false)}
         cartItems={cartItems}
         onUpdateQty={handleUpdateQty}
         onRemove={handleRemoveItem}
-        onAddToCart={handleAddToCart}
         onOpenCheckout={() => {
           setCartOpen(false);
           setCheckoutOpen(true);
@@ -265,7 +229,6 @@ export default function App() {
         }}
       />
 
-      {/* Toast Notification */}
       {toast && (
         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#034079] text-white text-xs font-semibold px-5 py-2.5 rounded-full shadow-xl">
           {toast}

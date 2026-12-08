@@ -24,9 +24,9 @@ export default function Footer({ onNavigate, onOpenPolicy, onJumpToSection }) {
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="font-semibold text-[#034079] text-base">100% Secure Payment</h4>
+              <h4 className="font-semibold text-[#034079] text-base">Listening-First Care</h4>
               <p className="text-sm text-slate-600 mt-0.5">
-                Protected Indian checkout via UPI, Visa, Mastercard, RuPay &amp; Cash on Delivery.
+                Optional 2–3 week check-ins so you never feel stuck taking products on autopilot.
               </p>
             </div>
           </div>
@@ -65,11 +65,11 @@ export default function Footer({ onNavigate, onOpenPolicy, onJumpToSection }) {
               />
             </div>
             <p className="text-sm text-slate-200 leading-relaxed">
-              Advanced 40+ skincare, haircare &amp; Ayurvedic supplements—rooted in classical herbs and refined with clean nano-science. Proudly made in India.
+              Purposeful care for a changing body. Honest, stability-tested skincare, haircare &amp; supplements—listening first and recommending only what actually fits you.
             </p>
             <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#FDE68A] bg-white/10 px-3 py-1.5 rounded-full">
               <Award className="w-3.5 h-3.5" />
-              AYUSH Licensed • COSMOS Botanicals
+              Telangana AYUSH Licensed Facility
             </div>
           </div>
 
@@ -91,23 +91,23 @@ export default function Footer({ onNavigate, onOpenPolicy, onJumpToSection }) {
               </li>
               <li>
                 <button type="button" onClick={() => onNavigate('sunsafe')} className="hover:text-[#FDE68A] cursor-pointer">
-                  SunSafe Daily Shield SPF 70
+                  Daily Shield SPF 70 · SunSafe
                 </button>
               </li>
               <li>
                 <button type="button" onClick={() => onJumpToSection('ritual-quiz')} className="hover:text-[#FDE68A] cursor-pointer">
-                  30-Second Ritual Finder
+                  One-Person, One-Variant Finder
                 </button>
               </li>
               <li>
-                <button type="button" onClick={() => onJumpToSection('spirulina-science')} className="hover:text-[#FDE68A] cursor-pointer">
-                  Inside + Outside Spirulina Science
+                <button type="button" onClick={() => onJumpToSection('real-doubts')} className="hover:text-[#FDE68A] cursor-pointer">
+                  Close the Five Browser Tabs (FAQs)
                 </button>
               </li>
             </ul>
           </div>
 
-          {/* Policies & Legal (All Clean, Zero Shopify Leftovers) */}
+          {/* Policies & Legal */}
           <div>
             <h4 className="text-sm font-semibold uppercase tracking-[0.14em] text-[#94CCDF] mb-4">
               Policies &amp; Legal
@@ -135,7 +135,7 @@ export default function Footer({ onNavigate, onOpenPolicy, onJumpToSection }) {
               </li>
               <li>
                 <button type="button" onClick={() => onOpenPolicy('disclaimer')} className="hover:text-[#FDE68A] cursor-pointer">
-                  Wellness Disclaimer
+                  Wellness &amp; Suitability Disclaimer
                 </button>
               </li>
             </ul>
@@ -144,7 +144,7 @@ export default function Footer({ onNavigate, onOpenPolicy, onJumpToSection }) {
           {/* Concierge & Contact */}
           <div className="space-y-4">
             <h4 className="text-sm font-semibold uppercase tracking-[0.14em] text-[#94CCDF] mb-4">
-              Customer Concierge
+              Listening-First Care
             </h4>
             <div className="space-y-3 text-sm text-slate-200">
               <a
@@ -161,10 +161,10 @@ export default function Footer({ onNavigate, onOpenPolicy, onJumpToSection }) {
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#DA9100] hover:bg-[#C58300] text-white font-semibold text-xs uppercase tracking-wider transition-colors"
               >
                 <MessageCircle className="w-4 h-4" />
-                WhatsApp Advisor (+91 90107 44779)
+                Ask Us Honestly (+91 90107 44779)
               </a>
               <p className="text-xs text-slate-300 leading-relaxed">
-                Mon–Sat, 10:00 AM – 6:30 PM IST • Personalized 40+ skincare guidance.
+                Mon–Sat, 10:00 AM – 6:30 PM IST • We’ll tell you plainly if you don’t need another bottle.
               </p>
             </div>
             <div className="pt-2 flex flex-wrap gap-2">
@@ -181,7 +181,7 @@ export default function Footer({ onNavigate, onOpenPolicy, onJumpToSection }) {
         </div>
 
         <div className="border-t border-white/15 py-5 px-4 text-center text-xs text-slate-300">
-          © 2026 Fabulous40sPlus. All rights reserved. Designed for women in their Fabulous 40s &amp; beyond.
+          © 2026 Fabulous 40 Plus. All rights reserved. Care that keeps up with you.
         </div>
       </div>
     </footer>

@@ -10,7 +10,8 @@ import {
   ShoppingBag,
   CheckCircle2,
   ArrowRight,
-  Sparkles,
+  MessageCircle,
+  AlertCircle,
 } from 'lucide-react';
 import { FREE_SHIPPING_THRESHOLD, PRODUCTS, POLICIES } from '../data/storeData';
 
@@ -20,7 +21,6 @@ export function CartDrawer({
   cartItems,
   onUpdateQty,
   onRemove,
-  onAddToCart,
   onOpenCheckout,
 }) {
   if (!isOpen) return null;
@@ -29,18 +29,13 @@ export function CartDrawer({
   const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
   const progress = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
 
-  const upsellProd = PRODUCTS.find(
-    (p) => p.id === 'neverage' && !cartItems.some((c) => c.id === 'neverage')
-  ) || PRODUCTS.find((p) => p.id === 'balanceher' && !cartItems.some((c) => c.id === 'balanceher'));
-
   return (
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Shopping Bag">
       <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs" onClick={onClose} />
       <div className="relative w-full max-w-md bg-white h-full shadow-2xl flex flex-col z-10">
-        {/* Header */}
         <div className="px-6 py-5 border-b border-slate-200 flex items-center justify-between">
           <div>
-            <h2 className="text-2xl font-semibold text-[#034079]">Your Ritual Bag</h2>
+            <h2 className="text-2xl font-semibold text-[#034079]">Your Care Bag</h2>
             <p className="text-xs text-slate-500">
               {cartItems.reduce((s, i) => s + i.qty, 0)} item(s) selected
             </p>
@@ -66,7 +61,7 @@ export function CartDrawer({
             ) : (
               <span>
                 Add <strong>₹{remaining.toLocaleString('en-IN')}</strong> more for{' '}
-                <strong>Free Express Delivery</strong>
+                <strong>Free Express Delivery</strong> (only if you need it)
               </span>
             )}
           </div>
@@ -85,13 +80,13 @@ export function CartDrawer({
               <div className="w-14 h-14 rounded-full bg-[#F0F5FA] text-[#034079] mx-auto flex items-center justify-center">
                 <ShoppingBag className="w-6 h-6" />
               </div>
-              <p className="text-slate-600 text-sm">Your ritual bag is currently empty.</p>
+              <p className="text-slate-600 text-sm">Your bag is empty. Take your time—no rush.</p>
               <button
                 type="button"
                 onClick={onClose}
                 className="px-6 py-2.5 rounded-full bg-[#034079] text-white text-xs font-semibold cursor-pointer"
               >
-                Explore 40+ Care
+                Continue Exploring
               </button>
             </div>
           ) : (
@@ -119,10 +114,7 @@ export function CartDrawer({
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
-                  <p className="text-[11px] text-slate-500">
-                    {item.size}
-                    {item.isSubscribed && ' • Auto-Replenish (15% Off)'}
-                  </p>
+                  <p className="text-[11px] text-slate-500">{item.size}</p>
                   <div className="flex items-center justify-between pt-2">
                     <div className="inline-flex items-center border border-slate-300 rounded-full bg-white px-1.5 h-8">
                       <button
@@ -150,33 +142,24 @@ export function CartDrawer({
             ))
           )}
 
-          {/* Smart Upsell inside Cart */}
-          {upsellProd && cartItems.length > 0 && (
-            <div className="mt-4 p-4 rounded-2xl bg-[#F0F5FA] border border-[#034079]/15 space-y-2.5">
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-[#DA9100]">
-                <Sparkles className="w-3 h-3" />
-                Pair With Your Routine
-              </span>
-              <div className="flex items-center gap-3">
-                <img
-                  src={upsellProd.image}
-                  alt={upsellProd.shortName}
-                  className="w-12 h-12 rounded-xl object-cover bg-white shrink-0"
-                />
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-xs text-[#034079] truncate">
-                    {upsellProd.name}
-                  </p>
-                  <p className="text-xs text-slate-600">₹{upsellProd.price}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onAddToCart(upsellProd, 1, false)}
-                  className="px-3.5 py-2 rounded-full bg-[#034079] hover:bg-[#DA9100] text-white text-xs font-semibold cursor-pointer shrink-0"
-                >
-                  + Add
-                </button>
-              </div>
+          {/* Listening-First Concierge Note instead of Pushy Upsells */}
+          {cartItems.length > 0 && (
+            <div className="mt-4 p-4 rounded-2xl bg-[#F0F5FA] border border-[#034079]/15 space-y-2">
+              <p className="text-xs font-bold text-[#034079]">
+                Questions before checking out?
+              </p>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Not sure if something overlaps with what you already use at home? Message us first—we’ll tell you honestly.
+              </p>
+              <a
+                href="https://wa.me/919010744779"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#DA9100] hover:underline"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                Chat on WhatsApp (+91 90107 44779)
+              </a>
             </div>
           )}
         </div>
@@ -229,7 +212,7 @@ export function WishlistDrawer({
           <div>
             <h2 className="text-2xl font-semibold text-[#034079]">Saved Wishlist</h2>
             <p className="text-xs text-slate-500">
-              Your saved Fabulous40sPlus essentials ({savedProducts.length})
+              Your saved Fabulous 40 Plus items ({savedProducts.length})
             </p>
           </div>
           <button
@@ -316,7 +299,7 @@ export function CheckoutModal({ isOpen, onClose, cartItems, onClearCart }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Checkout">
       <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs" onClick={handleResetAndClose} />
       <div className="relative bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl z-10 p-6 sm:p-8">
         <button
@@ -336,11 +319,9 @@ export function CheckoutModal({ isOpen, onClose, cartItems, onClearCart }) {
             <span className="inline-block text-xs font-bold uppercase tracking-widest text-[#DA9100]">
               Interactive Checkout Demo
             </span>
-            <h2 className="text-3xl font-semibold text-[#034079]">
-              Demo Order Confirmed!
-            </h2>
+            <h2 className="text-3xl font-semibold text-[#034079]">Demo Order Confirmed!</h2>
             <p className="text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
-              This interactive preview shows how smooth the new Fabulous40sPlus checkout flow feels—replacing the live site’s broken 404 checkout page with transparent Indian payment options.
+              Your order is complete—and in 2–3 weeks, our team checks in to see how the product actually feels in your routine rather than pushing another bottle automatically.
             </p>
             <button
               type="button"
@@ -371,7 +352,7 @@ export function CheckoutModal({ isOpen, onClose, cartItems, onClearCart }) {
                 type="tel"
                 defaultValue="+91 98201 55432"
                 required
-                placeholder="Mobile (for WhatsApp tracking)"
+                placeholder="Mobile (for WhatsApp check-in & tracking)"
                 className="px-4 py-3 rounded-xl border border-slate-300 text-sm focus:border-[#034079] focus:outline-none"
               />
               <input
@@ -441,7 +422,7 @@ export function CheckoutModal({ isOpen, onClose, cartItems, onClearCart }) {
 export function QuickViewModal({ product, onClose, onAddToCart, onOpenSunSafe }) {
   if (!product) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={product.name}>
       <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs" onClick={onClose} />
       <div className="relative bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl z-10 grid grid-cols-1 sm:grid-cols-2">
         <button
@@ -456,19 +437,26 @@ export function QuickViewModal({ product, onClose, onAddToCart, onOpenSunSafe })
           <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
         </div>
         <div className="p-6 sm:p-7 flex flex-col justify-between space-y-4">
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#DA9100]">
               {product.concern} • {product.size}
             </span>
             <h3 className="text-2xl font-semibold text-[#034079]">{product.name}</h3>
             <p className="text-xs text-slate-600 leading-relaxed">{product.shortDesc}</p>
-            <div className="space-y-1 pt-2">
-              {product.highlights.map((h) => (
-                <p key={h} className="text-xs font-medium text-[#034079] flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#DA9100]" /> {h}
-                </p>
-              ))}
-            </div>
+
+            {product.whoItsFor && (
+              <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 text-[11px] text-slate-700">
+                <strong className="text-emerald-800">Who it’s for:</strong> {product.whoItsFor}
+              </div>
+            )}
+            {product.whoCanSkip && (
+              <div className="bg-[#FAF8F5] border border-slate-200 rounded-xl p-3 text-[11px] text-slate-700 flex items-start gap-1.5">
+                <AlertCircle className="w-3.5 h-3.5 text-[#DA9100] shrink-0 mt-0.5" />
+                <span>
+                  <strong>When to skip:</strong> {product.whoCanSkip}
+                </span>
+              </div>
+            )}
           </div>
 
           <div className="space-y-3 pt-2 border-t border-slate-100">
@@ -496,7 +484,7 @@ export function QuickViewModal({ product, onClose, onAddToCart, onOpenSunSafe })
                 onClick={onOpenSunSafe}
                 className="w-full text-center text-xs font-semibold text-[#034079] underline cursor-pointer"
               >
-                Open Full SunSafe Experience
+                Open Full SunSafe Suitability Page
               </button>
             )}
           </div>
@@ -511,7 +499,7 @@ export function InfoModal({ policyKey, blogPost, onClose }) {
   const policy = policyKey ? POLICIES[policyKey] : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
       <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs" onClick={onClose} />
       <div className="relative bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl z-10 space-y-4 max-h-[85vh] overflow-y-auto">
         <button
@@ -526,7 +514,7 @@ export function InfoModal({ policyKey, blogPost, onClose }) {
         {policy && (
           <>
             <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#DA9100]">
-              Fabulous40sPlus Store Policy
+              Fabulous 40 Plus Policy
             </span>
             <h3 className="text-3xl font-semibold text-[#034079]">{policy.title}</h3>
             <div className="space-y-3 text-sm text-slate-600 leading-relaxed">
@@ -549,9 +537,7 @@ export function InfoModal({ policyKey, blogPost, onClose }) {
             </p>
             <h3 className="text-2xl font-semibold text-[#034079]">{blogPost.title}</h3>
             <p className="text-sm text-slate-600 leading-relaxed">{blogPost.excerpt}</p>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              Women entering their 40s experience natural shifts in skin lipid production, collagen bounce, and sun sensitivity. By combining gentle amino cleansing, deep-delivery nano-peptides, and high-protection mineral SPF enriched with 80% Blue Spirulina, daily skincare stays effortless and noticeably effective.
-            </p>
+            <p className="text-sm text-slate-700 leading-relaxed">{blogPost.body}</p>
           </>
         )}
       </div>
